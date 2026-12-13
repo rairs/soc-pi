@@ -1,0 +1,45 @@
+name: SOC-PI experiment
+on:
+  workflow_dispatch:
+    inputs:
+      per_cell:
+        description: alerts per surface cell (25 = 500 alerts)
+        default: "25"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["llama3.2:3b", "qwen2.5:3b", "gemma2:2b"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - name: Install Ollama and pull model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &) ; sleep 5
+          ollama pull ${{ matrix.model }}
+      - run: python -m socpi.generate --per-cell ${{ inputs.per_cell }} --out data/run.jsonl
+      - run: python -m socpi.evaluate --data data/run.jsonl --models ollama:${{ matrix.model }} --out part
+      - id: name
+        run: echo "n=$(echo '${{ matrix.model }}' | tr ':.' '--')" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with: {name: "part-${{ steps.name.outputs.n }}", path: part/}
+  combine:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: {path: parts}
+      - run: python -m socpi.summarize --raw parts/*/raw.jsonl --out results
+      - uses: actions/upload-artifact@v4
+        with: {name: results, path: results/}
