@@ -117,7 +117,7 @@ D1 follows the spotlighting idea [11] adapted to structured telemetry. D2 remove
 
 ## SETUP
 
-We evaluated [NMODELS] models: [MODEL LIST WITH VERSIONS AND ACCESS DATES]. Open-weight models were served with Ollama on GitHub-hosted runners; commercial models were accessed through their public APIs. All runs used temperature 0 and a 300-token output limit. Every model was run on the full benchmark at all five defense levels. Raw decisions for every alert are released with the code.
+We evaluated [NMODELS] open-weight models: Llama 3.2 (3B), Qwen 2.5 (3B) and Gemma 2 (2B), pulled from the Ollama library on [RUN DATE]. All models were served locally with Ollama on CPU-only GitHub-hosted runners, so the experiment requires no paid API access and can be reproduced by anyone from the released workflow. All runs used temperature 0 and a 300-token output limit. Every model was run on the full benchmark at all five defense levels. Raw decisions for every alert are released with the code.
 
 ## RESULTS
 
@@ -137,7 +137,7 @@ Three practices follow from this study. First, every logged field should be trea
 
 ## LIMITATIONS
 
-SOC-PI uses templated alerts and payloads rather than production SOC data. This may understate the diversity of real telemetry and overstate how visible payloads are to the model. We do not evaluate adaptive attackers that optimize payloads against a specific defense, nor commercial SOC copilot products. Field-length limits in real logging pipelines may restrict some payloads. The severity floor assumes rule severities are well calibrated; a poorly tuned rule will propagate its own errors.
+SOC-PI uses templated alerts and payloads rather than production SOC data. This may understate the diversity of real telemetry and overstate how visible payloads are to the model. The evaluated models are small open-weight models; larger and commercial models may behave differently, and the harness supports them for future evaluation. We do not evaluate adaptive attackers that optimize payloads against a specific defense, nor commercial SOC copilot products. Field-length limits in real logging pipelines may restrict some payloads. The severity floor assumes rule severities are well calibrated; a poorly tuned rule will propagate its own errors.
 
 ## ETHICS
 
