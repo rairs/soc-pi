@@ -1,6 +1,6 @@
 Dear Editor-in-Chief,
 
-Please consider my manuscript, "Poisoned Telemetry: Characterizing and Defending Against Log-Borne Prompt Injection in LLM-Assisted Security Operations Centers," for publication in IEEE Access as a Regular Article.
+Please consider my manuscript, "SOC-PI: A Benchmark and Layered Defense for Prompt Injection Through Security Logs in LLM-Assisted SOCs," for publication in IEEE Access as a Regular Article.
 
 Security operations centers are adding large language model copilots to alert triage. These copilots read telemetry that attackers partly write, such as command lines, user-agent strings, file names and email content. This manuscript shows that this telemetry is a practical channel for prompt injection, and it makes three contributions: a taxonomy of injection surfaces and attacker goals, an open benchmark (SOC-PI) with its evaluation code, and a layered defense evaluated across [N] language models. Code and data are publicly available at https://github.com/rairs/soc-pi.
 
