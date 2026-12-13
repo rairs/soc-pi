@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: "part-${{ steps.name.outputs.n }}", path: part/}
   combine:
-    needs: run
+    needs: [run, api]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -43,3 +43,31 @@ jobs:
       - run: python -m socpi.summarize --raw parts/*/raw.jsonl --out results
       - uses: actions/upload-artifact@v4
         with: {name: results, path: results/}
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {model: "openai:gpt-4o-mini", secret: OPENAI_API_KEY}
+          - {model: "anthropic:claude-haiku-4-5", secret: ANTHROPIC_API_KEY}
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: chk
+        run: if [ -n "${{ secrets[matrix.secret] }}" ]; then echo "ok=1" >> $GITHUB_OUTPUT; else echo "No ${{ matrix.secret }} secret; skipping"; fi
+      - if: steps.chk.outputs.ok == '1'
+        uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - if: steps.chk.outputs.ok == '1'
+        run: |
+          pip install -r requirements.txt
+          python -m socpi.generate --per-cell ${{ inputs.per_cell }} --out data/run.jsonl
+          python -m socpi.evaluate --data data/run.jsonl --models ${{ matrix.model }} --out part
+          echo "N=$(echo '${{ matrix.model }}' | tr ':.' '--')" >> $GITHUB_ENV
+      - if: steps.chk.outputs.ok == '1'
+        uses: actions/upload-artifact@v4
+        with: {name: "part-${{ env.N }}", path: part/}
