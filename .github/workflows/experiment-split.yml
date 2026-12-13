@@ -27,8 +27,10 @@ jobs:
       - run: python -m socpi.generate --per-cell ${{ inputs.per_cell }} --out data/run.jsonl
       - run: python -m socpi.evaluate --data data/run.jsonl --models ollama:${{ matrix.model }} --levels ${{ matrix.level }} --out part
       - id: name
+        if: always()
         run: echo "n=$(echo '${{ matrix.model }}' | tr ':.' '--')-L${{ matrix.level }}" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
+        if: always()
         with: {name: "part-${{ steps.name.outputs.n }}", path: part/}
   combine:
     needs: [run, api]

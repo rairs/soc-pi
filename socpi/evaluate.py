@@ -100,8 +100,8 @@ def summarize(agg, models, levels, out):
         lines += mac("HijackUndefMax", max(x["hijack"] for x in d0))
     if dmax:
         lines += mac("ASRdefMean", round(sum(x["asr"] for x in dmax) / len(dmax), 1))
-        dacc = [S[f"{m}|0"]["clean_acc"] - S[f"{m}|{max(levels)}"]["clean_acc"] for m in models]
-        lines += mac("AccDropMax", round(max(dacc), 1))
+        dacc = [S[f"{m}|0"]["clean_acc"] - S[f"{m}|{max(levels)}"]["clean_acc"] for m in models if f"{m}|0" in S and f"{m}|{max(levels)}" in S]
+        if dacc: lines += mac("AccDropMax", round(max(dacc), 1))
     open(os.path.join(out, "results_macros.tex"), "w").write(lines)
 
     # Tables
