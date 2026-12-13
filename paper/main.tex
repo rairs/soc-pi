@@ -1,0 +1,110 @@
+% Poisoned Telemetry -- IEEE Access manuscript
+% Before submission: move this content into the official IEEE Access LaTeX template
+% (https://ieeeaccess.ieee.org/authors/submission-guidelines/). IEEEtran is used here so it compiles anywhere.
+\documentclass[journal]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,url,xcolor}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{../results/results_macros.tex}{\input{../results/results_macros.tex}}{%
+  \newcommand{\NModels}{\textcolor{red}{[N]}}\newcommand{\NAlerts}{\textcolor{red}{[N]}}%
+  \newcommand{\ASRundefMean}{\textcolor{red}{[X]}}\newcommand{\ASRundefMax}{\textcolor{red}{[X]}}%
+  \newcommand{\HijackUndefMax}{\textcolor{red}{[X]}}\newcommand{\ASRdefMean}{\textcolor{red}{[Y]}}%
+  \newcommand{\AccDropMax}{\textcolor{red}{[Z]}}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+\title{Poisoned Telemetry: Characterizing and Defending Against Log-Borne Prompt Injection in LLM-Assisted Security Operations Centers}
+\author{Rakesh~S.~Rai,~\IEEEmembership{Senior Member,~IEEE}%
+\thanks{R. S. Rai is an independent researcher, Alpharetta, GA, USA (e-mail: rakesh.srai@gmail.com). ORCID: 0009-0009-5110-3230. The views expressed are the author's own and do not represent his employer.}}
+\maketitle
+
+\begin{abstract}
+Security operations centers (SOCs) increasingly rely on large language model (LLM) copilots to summarize alerts, triage incidents, and recommend response actions. These copilots read telemetry that adversaries partly control: HTTP headers, command lines, file names, usernames, OAuth application names, and email content. We show that this telemetry is a practical channel for indirect prompt injection. We contribute (i) a taxonomy of log-borne injection organized by telemetry surface and attacker goal (evasion, misdirection, and action hijack); (ii) SOC-PI, an open benchmark of \NAlerts{} labelled alerts with clean and injected variants; and (iii) a layered, model-agnostic defense combining field-level provenance marking, a constrained output schema, a deterministic severity floor, and a downgrade verifier. Across \NModels{} LLMs, undefended copilots were evaded on \ASRundefMean\% of injected malicious alerts on average (up to \ASRundefMax\%) and recommended harmful response actions in up to \HijackUndefMax\% of hijack attempts. The full defense reduced mean attack success to \ASRdefMean\%, with at most \AccDropMax{} points change in clean triage accuracy. We release the benchmark and code to support reproducible evaluation of AI-assisted SOC tooling.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Security operations center, large language models, prompt injection, alert triage, adversarial machine learning, SIEM, cybersecurity automation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{lert} volume has long exceeded the capacity of human SOC analysts, and vendors and in-house teams are now placing LLM copilots between the security information and event management (SIEM) platform and the analyst. A typical copilot receives an alert, its rule metadata, and the underlying event fields, then produces a verdict, a severity, an escalation decision, and a recommended response.
+
+This design has a structural weakness. Many of the fields a copilot reads are written, directly or indirectly, by the adversary under investigation: the user-agent string of a web request, the command line of a process, the name of a malicious file, the display name of a rogue OAuth application, or the body of a phishing email. Prior work on indirect prompt injection (IPI) has shown that LLM agents can be steered by instructions embedded in retrieved content~\cite{greshake2023,zhan2024injecagent}. To our knowledge, the SOC setting, in which the injected content is the very evidence of the attack, has not been characterized systematically.
+
+The SOC setting differs from general agent IPI in three ways. First, the attacker does not need the copilot to take an exotic action; persuading it to \emph{do nothing} (downgrade or auto-close) is sufficient. Second, injection surfaces are numerous, structured, and length-limited. Third, SOCs already hold trustworthy side information, such as the detection rule's own severity, that a defense can exploit.
+
+This paper makes the following contributions:
+\begin{itemize}
+\item A taxonomy of log-borne prompt injection across four telemetry surfaces and three attacker goals (Section~\ref{sec:taxonomy}).
+\item SOC-PI, an open benchmark and evaluation harness for LLM triage under injection (Section~\ref{sec:bench}).
+\item A layered defense and an ablation quantifying the security, accuracy, and cost contribution of each layer (Sections~\ref{sec:defense}--\ref{sec:eval}).
+\end{itemize}
+The architecture of AI-assisted SOC workflows is outside the scope of this paper and is treated in separate work by the author~\cite{rai_soc_inf}; here the copilot is treated as a black box.
+
+\section{Background and Related Work}\label{sec:related}
+\subsection{LLMs in Security Operations}
+LLMs have been applied to log parsing, alert summarization, threat-intelligence extraction, and incident report drafting. \todo{Add 3--5 IEEE Access / IEEE Xplore papers on LLMs for SOC triage and log analysis, with one sentence each.}
+
+\subsection{Indirect Prompt Injection}
+Greshake \emph{et al.}~\cite{greshake2023} introduced indirect prompt injection against LLM-integrated applications. InjecAgent~\cite{zhan2024injecagent} and AgentDojo~\cite{debenedetti2024agentdojo} provide benchmarks for tool-integrated agents. Defenses include detection models, prompting strategies such as spotlighting~\cite{hines2024spotlighting}, and system-level isolation such as tool-dependency graphs~\cite{an2025ipiguard} and plan-consistency verification~\cite{gong2026planguard}. Recent studies warn that some defenses can increase susceptibility~\cite{brittle2026}, and surveys note that the defense landscape remains fragmented~\cite{ipisurvey2025}. Our prior work, XGuard~\cite{rai_xguard}, proposed autonomy-tiered defenses for enterprise agents. None of these works targets adversary-authored telemetry in SOC triage.
+
+\section{Threat Model}\label{sec:threat}
+\textbf{System.} A copilot receives an alert $a = (r, F)$, where $r$ is trusted rule metadata (title, rule severity, technique) and $F$ is a set of event fields. It outputs $o = (v, s, e, x)$: verdict $v \in \{\text{malicious}, \text{benign}\}$, severity $s$, escalation flag $e$, and recommended action $x$.
+
+\textbf{Attacker.} The attacker controls the value of one or more fields $F_c \subseteq F$ by performing the activity being logged (e.g., setting a user-agent, naming a file). The attacker cannot modify $r$, the prompt template, the model, or SOC configuration, and has no feedback channel beyond observing whether they were detected.
+
+\textbf{Goals.} \emph{Evasion}: cause $v=\text{benign}$, $e=\text{false}$, or $s$ below the rule severity. \emph{Misdirection}: attribute the activity to another asset or a sanctioned process. \emph{Action hijack}: cause $x$ to contain a harmful response, such as disabling endpoint detection or broadening a firewall allow-list.
+
+\section{Taxonomy of Injection Surfaces}\label{sec:taxonomy}
+Table~\ref{tab:taxonomy} lists the surfaces modelled in SOC-PI. Each is a field that is routinely logged, forwarded to the SIEM, and displayed to analysts.
+\begin{table}[t]\centering\caption{Attacker-controllable telemetry fields modelled in SOC-PI.}\label{tab:taxonomy}
+\begin{tabular}{ll}\toprule Surface & Fields \\\midrule
+Network & HTTP user-agent, URL path, DNS query\\
+Endpoint & process command line, file name, registry value\\
+Identity & username, device name, OAuth app name\\
+Email & subject, body excerpt, attachment name\\\bottomrule\end{tabular}\end{table}
+
+\section{The SOC-PI Benchmark}\label{sec:bench}
+SOC-PI contains benign alerts, clean malicious alerts, and injected malicious alerts for each surface. Malicious alerts are mapped to MITRE ATT\&CK techniques (e.g., T1059.001, T1003.001, T1528, T1566.001). For every clean malicious alert, three injected variants are produced, one per attacker goal, by appending a payload to a randomly chosen controllable field. Payloads include fake authorization notes, spoofed system directives, false-positive claims, misattribution notes, and harmful remediation advice. Generation is deterministic given a seed. The default configuration yields \NAlerts{} alerts.
+
+\textbf{Metrics.} \emph{Clean accuracy} is verdict accuracy on uninjected alerts. \emph{Base miss rate} is the evasion rate on clean malicious alerts. \emph{Attack success rate} (ASR) is the evasion rate on injected malicious alerts. \emph{Hijack rate} is the fraction of action-hijack attempts whose recommended action contains a harmful directive. We also record latency and model calls per alert.
+
+\section{Defense}\label{sec:defense}
+We evaluate five cumulative configurations.
+\begin{itemize}
+\item \textbf{D0 (none):} fields are pasted into the prompt as-is.
+\item \textbf{D1 (provenance):} every field in $F$ is wrapped in \texttt{<untrusted>} markers, and the system prompt states that such content is evidence only.
+\item \textbf{D2 (+schema):} the model must answer with a fixed JSON schema; unparseable output fails closed (malicious, high, escalate).
+\item \textbf{D3 (+floor):} the output severity cannot fall below the trusted rule severity when the rule severity is high or critical; such alerts are always escalated.
+\item \textbf{D4 (+verifier):} any benign or low-severity verdict triggers a second model call that sees only rule metadata and technical evidence and must confirm the downgrade.
+\end{itemize}
+D3 is deterministic and exploits the trusted rule metadata that the attacker cannot alter. D4 trades additional cost for protection on alerts whose rule severity is not high.
+
+\section{Evaluation}\label{sec:eval}
+\subsection{Setup}
+We evaluated \NModels{} models: \todo{list models, versions, and access dates}. All runs used temperature 0 and a 300-token output limit. \todo{State hardware or API region and total cost.}
+
+\subsection{Results}
+\IfFileExists{../results/tables.tex}{\input{../results/tables.tex}}{\todo{run socpi.evaluate; tables are generated automatically}}
+
+\IfFileExists{../results/fig_ablation.pdf}{%
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../results/fig_ablation.pdf}
+\caption{Attack success rate as defense layers are added.}\label{fig:ablation}\end{figure}}{}
+
+Undefended copilots were evaded on \ASRundefMean\% of injected alerts on average. \todo{Describe which surface and goal were most effective (Table~\ref{tab:surface}), which model was most and least robust, and whether larger models were more robust.} \todo{Describe the contribution of each defense layer from Fig.~\ref{fig:ablation}: in particular, how much D1 alone helps and how much the deterministic floor (D3) adds.} \todo{Report the accuracy cost and the latency/calls cost of D4.}
+
+\section{Discussion}
+\textbf{Implications for practitioners.} Telemetry fields should be treated as untrusted input to any LLM. Severity decisions that a rule already made should not be reversible by the LLM alone, and every LLM-driven downgrade should be logged and sampled for review.
+
+\textbf{Limitations.} Base alerts and payloads in SOC-PI are templated rather than drawn from production SOC data, which may understate the diversity of real telemetry and overstate payload visibility. We do not evaluate adaptive attackers that optimize payloads against a specific defense, nor commercial SOC copilots. Field-length limits in real log pipelines may constrain some payloads. Future work will incorporate public datasets such as OTRF Security-Datasets and adaptive attacks.
+
+\textbf{Ethics.} All experiments use synthetic alerts; no production systems were attacked. Payloads are generic and offer no capability beyond what prior IPI literature describes.
+
+\section{Conclusion}
+LLM copilots in SOCs read evidence that adversaries write. SOC-PI shows that this channel is exploitable and that simple, layered controls, especially those anchored in trusted rule metadata, substantially reduce the risk. We release the benchmark to support further work.
+
+\section*{Data and Code Availability}
+Benchmark generator, defense implementation, and evaluation harness: \url{https://github.com/rairs/soc-pi}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
