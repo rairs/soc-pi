@@ -1,0 +1,34 @@
+name: Publish results to branch
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: space-separated run ids whose part-* artifacts to merge
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - name: Download part artifacts
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p parts
+          for r in ${{ inputs.run_ids }}; do
+            gh run download $r -R ${{ github.repository }} -p 'part-*' -D parts/$r || true
+          done
+          find parts -name raw.jsonl
+      - run: python -m socpi.summarize --raw $(find parts -name raw.jsonl) --out results
+      - name: Commit to results branch
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout -B results
+          git add -f results
+          git commit -m "Results from runs ${{ inputs.run_ids }}"
+          git push -f origin results
