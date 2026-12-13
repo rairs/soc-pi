@@ -1,6 +1,6 @@
 # SOC-PI: Log-Borne Prompt Injection Benchmark for LLM SOC Copilots
 
-This is the code for *SOC-PI: A Benchmark and Layered Defense for Prompt Injection Through Security Logs in LLM-Assisted SOCs* (R. S. Rai).
+This is the code for *Adversary-Authored Telemetry: Benchmarking and Mitigating Prompt Injection in LLM-Based Alert Triage* (R. S. Rai).
 
 ## Quick start
 
