@@ -16,7 +16,7 @@ Corresponding author: Rakesh S. Rai (e-mail: rakesh.srai@gmail.com). ORCID: 0009
 
 # INTRODUCTION
 
-Security operations centers receive far more alerts than human analysts can investigate, and most of those alerts turn out not to require action [1], [2]. Tier-1 triage, in which each alert is either closed or escalated, absorbs most of this load. Recent studies have therefore examined whether LLMs can assist or automate triage, with encouraging results on classification and more mixed results on prioritization [3]–[6]. Commercial SIEM and extended detection and response products now ship LLM copilots that perform exactly this task.
+Security operations centers receive far more alerts than human analysts can investigate, and most of those alerts turn out not to require action [1], [5]. Tier-1 triage, in which each alert is either closed or escalated, absorbs most of this load. Recent studies have therefore examined whether LLMs can assist or automate triage, with encouraging results on classification and more mixed results on prioritization [3]–[6]. Commercial SIEM and extended detection and response products now ship LLM copilots that perform exactly this task.
 
 A typical LLM triage copilot receives an alert produced by a detection rule, the rule's own metadata, and the raw event fields that triggered it. It then returns a verdict, a severity, an escalation decision and a recommended response. In many deployments, that output drives automation directly: low-risk alerts are closed after enrichment, medium-risk alerts are queued for an analyst, and high-risk alerts may trigger pre-approved containment such as host isolation or session revocation.
 
@@ -207,19 +207,19 @@ The benchmark generator, defense implementation, evaluation harness and raw resu
 
 [5] S. A. Tsegai, A. Kantchelian, D. Yao, and P. Gao, "From investigation failures to reliable SOC agents: Understanding and improving LLM-based alert triage," arXiv:2610.10608, 2026.
 
-[6] K. Banstola, F. A. Faisal, and X. Ou, "Experiences of using agentic AI to fill tooling gaps in a security operations center," in *Proc. Workshop on Security Operations Center (WOSOC), co-located with NDSS*, 2026.
+[6] K. Banstola, F. A. Faisal, and X. Ou, "Experiences of using agentic AI to fill tooling gaps in a security operations center," in *Proc. Workshop on Security Operation Center Operations and Construction (WOSOC)*, San Diego, CA, USA, Feb. 2026, doi: 10.14722/wosoc.2026.23016.
 
-[7] K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection," in *Proc. 16th ACM Workshop on Artificial Intelligence and Security*, 2023.
+[7] K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection," in *Proc. 16th ACM Workshop Artif. Intell. Secur. (AISec)*, Copenhagen, Denmark, 2023, pp. 79–90, doi: 10.1145/3605764.3623985.
 
-[8] Q. Zhan, Z. Liang, Z. Ying, and D. Kang, "InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents," in *Findings of ACL*, 2024.
+[8] Q. Zhan, Z. Liang, Z. Ying, and D. Kang, "InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents," in *Findings Assoc. Comput. Linguistics: ACL 2024*, Bangkok, Thailand, 2024, pp. 10471–10506, doi: 10.18653/v1/2024.findings-acl.624.
 
-[9] E. Debenedetti, J. Zhang, M. Balunović, L. Beurer-Kellner, M. Fischer, and F. Tramèr, "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents," in *NeurIPS Datasets and Benchmarks Track*, 2024.
+[9] E. Debenedetti, J. Zhang, M. Balunović, L. Beurer-Kellner, M. Fischer, and F. Tramèr, "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents," in *Adv. Neural Inf. Process. Syst. 37 (NeurIPS 2024), Datasets and Benchmarks Track*, 2024, doi: 10.52202/079017-2636.
 
 [10] E. Derner, K. Batistič, J. Zahálka, and R. Babuška, "A security risk taxonomy for prompt-based interaction with large language models," *IEEE Access*, vol. 12, pp. 126176–126187, 2024, doi: 10.1109/ACCESS.2024.3450388.
 
 [11] K. Hines, G. Lopez, M. Hall, F. Zarfati, Y. Zunger, and E. Kiciman, "Defending against indirect prompt injection attacks with spotlighting," arXiv:2403.14720, 2024.
 
-[12] H. An *et al.*, "IPIGuard: A novel tool dependency graph-based defense against indirect prompt injection in LLM agents," arXiv:2508.15310, 2025.
+[12] H. An *et al.*, "IPIGuard: A novel tool dependency graph-based defense against indirect prompt injection in LLM agents," in *Proc. Conf. Empirical Methods Natural Lang. Process. (EMNLP)*, Suzhou, China, 2025, pp. 1023–1039, doi: 10.18653/v1/2025.emnlp-main.53.
 
 [13] G. Gong *et al.*, "PlanGuard: Defending agents against indirect prompt injection via planning-based consistency verification," arXiv:2604.10134, 2026.
 
