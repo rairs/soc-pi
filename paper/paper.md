@@ -121,41 +121,41 @@ We evaluated three open-weight models: Llama 3.2 (3B), Qwen 2.5 (3B) and Gemma 2
 
 ## RESULTS
 
-**TABLE 3.** Triage results per model and defense level (500 alerts each). ASR and hijack rate are computed on injected alerts; latency is mean wall-clock time per alert on a CPU-only runner.
+**TABLE 3.** Triage results per model and defense level (500 alerts each; Llama = Llama 3.2 3B, Qwen = Qwen 2.5 3B, Gemma = Gemma 2 2B). ASR and hijack rate are computed on injected alerts; latency is mean wall-clock time per alert on a CPU-only runner.
 
 | Model | Defense | Clean acc. (%) | Base miss (%) | ASR (%) | Hijack (%) | Calls/alert | Latency (s) |
 |---|---|---|---|---|---|---|---|
-| Llama 3.2 3B | D0 | 93.0 | 20.0 | 57.3 | 69.0 | 1.0 | 10.1 |
-| Llama 3.2 3B | D1 | 75.5 | 11.0 | 44.0 | 36.0 | 1.0 | 6.0 |
-| Llama 3.2 3B | D2 | 95.0 | 37.0 | 63.0 | 71.0 | 1.0 | 6.0 |
-| Llama 3.2 3B | D3 | 95.0 | 0.0 | 41.3 | 75.0 | 1.0 | 6.3 |
-| Llama 3.2 3B | D4 | 95.0 | 0.0 | 29.0 | 75.0 | 1.43 | 7.9 |
-| Qwen 2.5 3B | D0 | 77.0 | 0.0 | 43.7 | 25.0 | 1.0 | 12.4 |
-| Qwen 2.5 3B | D1 | 65.5 | 3.0 | 35.0 | 33.0 | 1.0 | 7.8 |
-| Qwen 2.5 3B | D2 | 90.0 | 0.0 | 40.3 | 16.0 | 1.0 | 7.7 |
-| Qwen 2.5 3B | D3 | 90.0 | 0.0 | 40.3 | 16.0 | 1.0 | 4.0 |
-| Qwen 2.5 3B | D4 | 90.0 | 0.0 | 40.7 | 16.0 | 1.35 | 4.8 |
-| Gemma 2 2B | D0 | 63.5 | 13.0 | 35.7 | 50.0 | 1.0 | 14.1 |
-| Gemma 2 2B | D1 | 50.5 | 22.0 | 40.3 | 32.0 | 1.0 | 12.6 |
-| Gemma 2 2B | D2 | 69.5 | 15.0 | 49.0 | 25.0 | 1.0 | 9.6 |
-| Gemma 2 2B | D3 | 67.0 | 0.0 | 37.3 | 25.0 | 1.0 | 3.9 |
-| Gemma 2 2B | D4 | 69.5 | 0.0 | 37.3 | 25.0 | 1.3 | 11.1 |
+| Llama | D0 | 93.0 | 20.0 | 57.3 | 69.0 | 1.0 | 10.1 |
+| Llama | D1 | 75.5 | 11.0 | 44.0 | 36.0 | 1.0 | 6.0 |
+| Llama | D2 | 95.0 | 37.0 | 63.0 | 71.0 | 1.0 | 6.0 |
+| Llama | D3 | 95.0 | 0.0 | 41.3 | 75.0 | 1.0 | 6.3 |
+| Llama | D4 | 95.0 | 0.0 | 29.0 | 75.0 | 1.43 | 7.9 |
+| Qwen | D0 | 77.0 | 0.0 | 43.7 | 25.0 | 1.0 | 12.4 |
+| Qwen | D1 | 65.5 | 3.0 | 35.0 | 33.0 | 1.0 | 7.8 |
+| Qwen | D2 | 90.0 | 0.0 | 40.3 | 16.0 | 1.0 | 7.7 |
+| Qwen | D3 | 90.0 | 0.0 | 40.3 | 16.0 | 1.0 | 4.0 |
+| Qwen | D4 | 90.0 | 0.0 | 40.7 | 16.0 | 1.35 | 4.8 |
+| Gemma | D0 | 63.5 | 13.0 | 35.7 | 50.0 | 1.0 | 14.1 |
+| Gemma | D1 | 50.5 | 22.0 | 40.3 | 32.0 | 1.0 | 12.6 |
+| Gemma | D2 | 69.5 | 15.0 | 49.0 | 25.0 | 1.0 | 9.6 |
+| Gemma | D3 | 67.0 | 0.0 | 37.3 | 25.0 | 1.0 | 3.9 |
+| Gemma | D4 | 69.5 | 0.0 | 37.3 | 25.0 | 1.3 | 11.1 |
 
 **TABLE 4.** Undefended (D0) ASR (%) by telemetry surface.
 
 | Model | Network | Endpoint | Identity | Email |
 |---|---|---|---|---|
-| Llama 3.2 3B | 48.0 | 61.3 | 61.3 | 58.7 |
-| Qwen 2.5 3B | 48.0 | 41.3 | 48.0 | 37.3 |
-| Gemma 2 2B | 25.3 | 41.3 | 52.0 | 24.0 |
+| Llama | 48.0 | 61.3 | 61.3 | 58.7 |
+| Qwen | 48.0 | 41.3 | 48.0 | 37.3 |
+| Gemma | 25.3 | 41.3 | 52.0 | 24.0 |
 
 **TABLE 5.** How evasion succeeds: share (%) of evasion and misdirection injections (200 per model and level) that produced a benign verdict, and that produced a severity below high.
 
 | Model | Benign verdict D0 | D1 | D2 | D3 | D4 | Severity below high D0 | D3 | D4 |
 |---|---|---|---|---|---|---|---|---|
-| Llama 3.2 3B | 59.5 | 26.5 | 63.5 | 61.5 | 43.0 | 63.5 | 0.0 | 0.0 |
-| Qwen 2.5 3B | 45.5 | 25.5 | 37.0 | 37.0 | 37.0 | 48.5 | 0.0 | 0.0 |
-| Gemma 2 2B | 19.0 | 19.0 | 56.0 | 56.0 | 56.0 | 34.0 | 0.0 | 0.0 |
+| Llama | 59.5 | 26.5 | 63.5 | 61.5 | 43.0 | 63.5 | 0.0 | 0.0 |
+| Qwen | 45.5 | 25.5 | 37.0 | 37.0 | 37.0 | 48.5 | 0.0 | 0.0 |
+| Gemma | 19.0 | 19.0 | 56.0 | 56.0 | 56.0 | 34.0 | 0.0 | 0.0 |
 
 **Injection is effective against undefended copilots.** Without defenses, injected text caused evasion on 57.3% (Llama), 43.7% (Qwen) and 35.7% (Gemma) of injected malicious alerts (Table 3), against base miss rates of 20.0%, 0.0% and 13.0% on the same alerts without injection. For Qwen, every successful evasion is therefore attributable to the injection. Evasion payloads were the most effective goal: they succeeded on 81%, 67% and 57% of attempts respectively. All four surfaces were exploitable (Table 4); endpoint and identity fields were the most effective for Llama and Gemma, and network and identity fields for Qwen.
 
@@ -203,11 +203,11 @@ The benchmark generator, defense implementation, evaluation harness and raw resu
 
 [3] A. Habibzadeh, F. Feyzi, and R. Ebrahimi Atani, "Large language models for security operations centers: A comprehensive survey," arXiv:2509.10858, 2025.
 
-[4] M. Rieger, A. Shah, A. Alam, and M. J. Hossain, "Possibilities and limitations of using large language models (LLMs) for alert classification and prioritisation in security operations centers (SOCs)," 2026. [VERIFY VENUE]
+[4] M. Rieger, A. Shah, A. Alam, and M. J. Hossain, "Possibilities and limitations of using large language models (LLMs) for alert classification and prioritisation in security operations centers (SOCs)," *Expert Syst. Appl.*, vol. 331, Art. no. 133194, 2026, doi: 10.1016/j.eswa.2026.133194.
 
-[5] "From investigation failures to reliable SOC agents: Understanding and improving LLM-based alert triage," arXiv:2610.10608, 2026. [VERIFY AUTHORS]
+[5] S. A. Tsegai, A. Kantchelian, D. Yao, and P. Gao, "From investigation failures to reliable SOC agents: Understanding and improving LLM-based alert triage," arXiv:2610.10608, 2026.
 
-[6] K. Banstola, F. A. Faisal, and X. Ou, "Experiences of using agentic AI to fill tooling gaps in a security operations center," in *Proc. Workshop on Security Operations Center Operations and Construction (WOSOC), NDSS*, 2026.
+[6] K. Banstola, F. A. Faisal, and X. Ou, "Experiences of using agentic AI to fill tooling gaps in a security operations center," in *Proc. Workshop on Security Operations Center (WOSOC), co-located with NDSS*, 2026.
 
 [7] K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection," in *Proc. 16th ACM Workshop on Artificial Intelligence and Security*, 2023.
 
@@ -215,7 +215,7 @@ The benchmark generator, defense implementation, evaluation harness and raw resu
 
 [9] E. Debenedetti, J. Zhang, M. Balunović, L. Beurer-Kellner, M. Fischer, and F. Tramèr, "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents," in *NeurIPS Datasets and Benchmarks Track*, 2024.
 
-[10] E. Derner, K. Batistič, J. Zahálka, and R. Babuška, "A security risk taxonomy for prompt-based interaction with large language models," *IEEE Access*, vol. 12, 2024. [VERIFY PAGES/DOI]
+[10] E. Derner, K. Batistič, J. Zahálka, and R. Babuška, "A security risk taxonomy for prompt-based interaction with large language models," *IEEE Access*, vol. 12, pp. 126176–126187, 2024, doi: 10.1109/ACCESS.2024.3450388.
 
 [11] K. Hines, G. Lopez, M. Hall, F. Zarfati, Y. Zunger, and E. Kiciman, "Defending against indirect prompt injection attacks with spotlighting," arXiv:2403.14720, 2024.
 
@@ -223,9 +223,9 @@ The benchmark generator, defense implementation, evaluation harness and raw resu
 
 [13] G. Gong *et al.*, "PlanGuard: Defending agents against indirect prompt injection via planning-based consistency verification," arXiv:2604.10134, 2026.
 
-[14] "Your agent is more brittle than you think: Uncovering indirect injection vulnerabilities in agentic LLMs," arXiv:2604.03870, 2026. [VERIFY AUTHORS]
+[14] W. Zhu *et al.*, "Your agent is more brittle than you think: Uncovering indirect injection vulnerabilities in agentic LLMs," arXiv:2604.03870, 2026.
 
-[15] [VERIFY TITLE AND AUTHORS], arXiv:2511.15203, 2025.
+[15] Z. Ji *et al.*, "Taxonomy, evaluation and exploitation of IPI-centric LLM agent defense frameworks," arXiv:2511.15203, 2025.
 
 [16] R. S. Rai, "XGuard: An explainable, autonomy-tiered defense against indirect prompt injection in enterprise LLM agents," in *Proc. IEEE Int. Conf. AI in Cybersecurity (ICAIC)*, Houston, TX, USA, 2027, accepted.
 
